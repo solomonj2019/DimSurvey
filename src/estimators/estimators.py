@@ -43,9 +43,11 @@ def danco_wrapper(X, k = 10):
     #print(k)
     if not SKDIM_AVAILABLE:
         raise RuntimeError("SkDim not available")
-    estimator = id.DANCo(k = k)
+    estimator = id.DANCo(k = k, D = 50) #this D is hardcoded in which is not ideal.
     out = estimator.fit_transform(X)
     
+    print("DANCO") #bugfix
+    print(out)
     return float(out)
 
 def mind_wrapper(X, k = 10):

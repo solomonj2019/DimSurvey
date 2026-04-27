@@ -122,30 +122,35 @@ def run_sphere_experiment(methods, amb_dim, intrinsic_dims, k=10, n = 1000):
 #X = instantiate_MNIST(10, n=1000)
 if __name__ == "__main__":
     
+    #CONFIG (which experiments to run):
+    
+    RUN_DIM_V_EST_SPHERE = False #run dim v est for sphere
+    RUN_DIM_V_EST_TOR = False #run dim v est for torous
+    
+    #METHODS FOR THESE:
     methods = ['levina-bickel', 'danco', 'twonn', 'mind', 'fisher']
     amb_dim = 150
     dims = [2, 3, 5, 10, 15, 20, 25, 30]
     k = 15
     
-    torous_results,dims = run_torous_experiment(methods, amb_dim, dims, k, n=5000)
-    print(torous_results)
-    print(dims)
-
-    with open('torous_results.json', 'w') as f:
-        json.dump({'dims': dims, 'results': torous_results}, f, indent=2)
-        
-    methods = ['levina-bickel', 'danco', 'twonn', 'mind', 'fisher']
-    amb_dim = 150
-    dims = [2, 3, 5, 10, 15, 20, 25, 30]
-    k = 15
     
-    sphere_results,dims = run_sphere_experiment(methods, amb_dim, dims, k, n=5000)
-    print(sphere_results)
-    print(dims)
+    if RUN_DIM_V_EST_TOR:
 
-    with open('sphere_results.json', 'w') as f:
-        json.dump({'dims': dims, 'results': sphere_results}, f, indent=2)
-        
+        torous_results,dims = run_torous_experiment(methods, amb_dim, dims, k, n=5000)
+        print(torous_results)
+        print(dims)
+
+        with open('torous_results.json', 'w') as f:
+            json.dump({'dims': dims, 'results': torous_results}, f, indent=2)
+    if RUN_DIM_V_EST_TOR:     
+
+        sphere_results,dims = run_sphere_experiment(methods, amb_dim, dims, k, n=5000)
+        print(sphere_results)
+        print(dims)
+
+        with open('sphere_results.json', 'w') as f:
+            json.dump({'dims': dims, 'results': sphere_results}, f, indent=2)
+    
 
 
     # dims = [2, 3, 5, 10, 20, 50, 100]
