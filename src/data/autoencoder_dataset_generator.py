@@ -1,4 +1,5 @@
 #This file houses code to generate a dimensionally-bottlenecked dataset using an autoencoder.
+#claude used to help standardize saving format and in other referenced places
 import os
 import numpy as np
 import torch
