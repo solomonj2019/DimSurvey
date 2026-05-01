@@ -10,7 +10,6 @@ except Exception:
     SKDIM_AVAILABLE = False
 
 
-
 #Levina-Bickel LME estimator--implementation based off of LLM generation, but checked carefully
 def levina_bickel_mle(X, k=10):
     n, D = X.shape
@@ -19,14 +18,13 @@ def levina_bickel_mle(X, k=10):
     nn = NearestNeighbors(n_neighbors=k+1, algorithm='auto').fit(X)
     dists, _ = nn.kneighbors(X)
     dists = dists[:, 1:]
-    # T_j are distances to j-th neighbor; T_k is last column
     T_k = dists[:, -1]
     logs = np.log(T_k[:, None] / dists[:, :-1])
     with np.errstate(divide='ignore', invalid='ignore'):
         inv_local = (np.mean(logs, axis=1))
         inv_local = np.where(inv_local <= 0, np.nan, inv_local)
         d_local = 1.0 / inv_local
-    # average over points, ignoring nan
+
     return np.nanmean(d_local)
 
 #use skdim implementations when avaliable:
@@ -43,7 +41,7 @@ def danco_wrapper(X, k = 10):
     #print(k)
     if not SKDIM_AVAILABLE:
         raise RuntimeError("SkDim not available")
-    estimator = id.DANCo(k = k, D = 50) #this D is hardcoded in which is not ideal.
+    estimator = id.DANCo(k = k, D = 100) #this D is hardcoded in which is not ideal but this is ok for the experiments that we run
     out = estimator.fit_transform(X)
     
     print("DANCO") #bugfix
@@ -62,6 +60,15 @@ def mind_wrapper(X, k = 10):
     out = estimator.fit_transform(X)
     return float(out)
 
+def lpca_wrapper(X):
+    
+    #no option for hyperparameters here; outside scope of writeup
+    estimater = id.lPCA()
+    out = estimater.fit_transform(X)
+    
+    return float(out)
+    
+
 def fisher_wrapper(X):
     #print("RUNNING FISHER")
     if not SKDIM_AVAILABLE:
@@ -75,6 +82,7 @@ def estimate(X, method='levina-bickel', **kwargs):
 
     
     methods = {
+        'lpca': lpca_wrapper,
         'levina-bickel': levina_bickel_mle,
         'twonn': twonn_wrapper,
         'danco': danco_wrapper,

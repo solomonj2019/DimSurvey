@@ -1,7 +1,8 @@
 import numpy as np
 
 #sample points in Rd unit sphere
-def sample_sphere(d, n, random_state=None):
+RANDOM_STATE = 0
+def sample_sphere(d, n, random_state=RANDOM_STATE):
     rng = np.random.default_rng(random_state)
 
     X = rng.normal(size=(n, d+1)) #dimension is one greater, since we only sample "shell"
@@ -10,7 +11,7 @@ def sample_sphere(d, n, random_state=None):
 
 #simple d-dimensional torus
 #implemented with help of LLM
-def sample_torus(d, n, random_state=None):
+def sample_torus(d, n, random_state=RANDOM_STATE):
     rng = np.random.default_rng(random_state)
     
     #randomly sample angles
@@ -26,7 +27,7 @@ def sample_torus(d, n, random_state=None):
 
 #this method embeds the data set X in a D dimensional space using a linear transform
 #Here, a random matrix A is generated, and Q is used to generate an orthornormal basis for this space, which is applied to the data
-def embed_via_random_orthonormal(X, D, random_state=None):
+def embed_via_random_orthonormal(X, D, random_state=RANDOM_STATE):
     rng = np.random.default_rng(random_state)
     n, d = X.shape
     A = rng.normal(size=(D, d))
@@ -34,7 +35,7 @@ def embed_via_random_orthonormal(X, D, random_state=None):
     return X @ Q.T
 
 #function to add noise to dataset
-def add_noise(X, sigma, random_state=None):
+def add_noise(X, sigma, random_state=RANDOM_STATE):
     if sigma is None: #Experiments with no noise
         return X
     rng = np.random.default_rng(random_state)
