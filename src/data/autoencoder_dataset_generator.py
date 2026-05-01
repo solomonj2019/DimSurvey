@@ -48,6 +48,7 @@ def train(model, X, epochs = 20, batch_size = 128, lr =  1e-3):
     loss_fn = nn.MSELoss()
 
     model.train()
+    #Claude help with training loop
     for epoch in range(epochs):
         epoch_loss = 0.0
         for (batch,) in dl:
@@ -70,7 +71,7 @@ def generate_bottle_necked_dataset(X, dim_bottleneck, noise_level = 0, nHidden =
 
     ae = train(autoencoder, X, epochs = epochs) #can add more arguments for better customization of the training, but for MNIST this is ok.
 
-    #generate the dataset: (pass through bottleneck)
+    #generate the dataset: (pass through bottleneck add noise and save) some Claude help here.
     X_tensor = torch.from_numpy(X.astype(np.float32))
     with torch.no_grad():
         Z = ae.encode(X_tensor)
