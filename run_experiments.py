@@ -2,14 +2,14 @@
 #claude used to fill in some details of functions--heavy usage is denoted in the code
 from src.estimators.estimators import estimate
 from src.data.generators import sample_sphere, sample_torus, add_noise, embed_via_random_orthonormal
-from masked_sae import estimate_SMAE #protoype implementation
+from masked_sae_prototype import estimate_SMAE #protoype implementation
 import matplotlib.pyplot as plt
 import numpy as np
 from src.data.autoencoder_dataset_generator import generate_bottle_necked_dataset, generate_smaller_datasets
 import json
 import time
 from torchvision import datasets, transforms #for MNIST
-from masked_ae import masked_ae_estimate #Caleb implementation
+from masked_ae_CALEB import masked_ae_estimate #Caleb implementation
 
 
 #fix for reproducibility
@@ -213,6 +213,32 @@ def run_dim_v_ambient(methods, ambient_dims, true_dim, N = 10000, k = 10):
         json.dump({'ambient_dims': ambient_dims, 'results': results}, f, indent=2)
 
     return ambient_dims, results
+
+def run_k_v_noise(methods, ks, noise_levels, N=10000, true_dim=5, data_dir="MNIST_data"):
+
+    #results[method][k][noise_level] = estimate
+    #claude to help with storing results properly
+    results = {m: {k: {} for k in ks} for m in methods}
+
+    filename = f"MNIST_{N}_{0}_{true_dim}.npy"
+    X = np.load(f"{data_dir}/{filename}")
+
+    for k in ks:
+        for nl in noise_levels:
+            X_noised = add_noise(X, nl, random_state=RANDOM_STATE)
+            print("params")
+            print(nl)
+            print(k)
+            for m in methods:
+                est = run_estimation(m, X_noised, k=k)
+                results[m][k][nl] = np.abs(true_dim - est) #put estimate error
+
+    with open('k_v_noise_results.json', 'w') as f:
+        json.dump({'ks': ks, 'noise_levels': noise_levels, 'results': results}, f, indent=2)
+
+    return results
+
+    
         
     
 
@@ -230,11 +256,12 @@ if __name__ == "__main__":
     #Each experiment within the if statement has it's own set of paramters to be run--should be edited there
     RUN_DIM_V_EST_SPHERE = False #run dim v est for sphere
     RUN_DIM_V_EST_TOR = False #run dim v est for torous
-    RUN_DIM_V_EST_MNIST = True #run dim v. est for MNIST Bottlenecked
+    RUN_DIM_V_EST_MNIST = False #run dim v. est for MNIST Bottlenecked
     RUN_DIM_V_NOISE = False #run dimension estimate v. noise
     RUN_DIM_V_VARIED_SIZES = False #run dimension versus varied dataset sizes
     RUN_SIZE_V_RUNTIME = False #expeirment to test the run time of each method against the dataset size
     RUN_DIM_V_AMBIENT = False #experiment to test if the dimension estimate is dependent on the ambient dimension
+    RUN_DIM_V_K_NOISE = True #code to run dimension versus k with varied noise level
     
     
     
@@ -348,6 +375,12 @@ if __name__ == "__main__":
     if VISUALIZE_DS:
         test_sphere()
         test_torus()
+    
+    if RUN_DIM_V_K_NOISE:
+        ks = [10, 20, 30, 40]
+        nls = [0.01, 0.05, 0.1, 0.15]
+        methods =  ['levina-bickel', 'danco', 'twonn', 'mind'] 
+        run_k_v_noise(methods, ks, nls, N = 5000)
         
 
     
