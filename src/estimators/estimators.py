@@ -41,7 +41,7 @@ def danco_wrapper(X, k = 10):
     #print(k)
     if not SKDIM_AVAILABLE:
         raise RuntimeError("SkDim not available")
-    estimator = id.DANCo(k = k, D = 100) #this D is hardcoded in which is not ideal but this is ok for the experiments that we run
+    estimator = id.DANCo(k = k, D = 50) #change to X.shape[1], when wanting to do full DANCo (tempoarily reduced for faster computation).
     out = estimator.fit_transform(X)
     
     print("DANCO") #bugfix
@@ -55,7 +55,7 @@ def mind_wrapper(X, k = 10):
     if not SKDIM_AVAILABLE:
         raise RuntimeError("SkDim not available")
     #add X.shape[1] as the upper bound for search
-    estimator = id.MiND_ML(k=k, ver='MLi', D = X.shape[1])
+    estimator = id.MiND_ML(k=k, ver='MLi', D =  50) #X.shape[1]) #temporarily changed for rt experiment
    
     out = estimator.fit_transform(X)
     return float(out)
